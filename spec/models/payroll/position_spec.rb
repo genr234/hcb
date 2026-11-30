@@ -79,6 +79,21 @@ RSpec.describe Payroll::Position, type: :model do
     end
   end
 
+  describe "rate unit length" do
+    it "rejects a new rate unit too long for the contract's Rate field" do
+      position = build(:payroll_position, rate_unit: "deliverable milestone")
+      expect(position).to be_invalid
+      expect(position.errors[:rate_unit]).to be_present
+    end
+
+    it "keeps an existing longer rate unit valid when it is not changed" do
+      position = create(:payroll_position)
+      position.update_column(:rate_unit, "deliverable milestone")
+      position.reload.title = "Renamed"
+      expect(position).to be_valid
+    end
+  end
+
   describe "onboarding" do
     let(:position) { create(:payroll_position, aasm_state: :onboarding) }
 

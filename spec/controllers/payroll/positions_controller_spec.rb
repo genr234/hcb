@@ -64,19 +64,20 @@ RSpec.describe Payroll::PositionsController do
 
       position = event.payroll_positions.last
       expect(position).to be_fixed_rate
-      expect(position.rate_label).to eq("$25.00 (fixed)")
+      expect(position.rate_label).to eq("$25 (fixed)")
     end
 
     it "normalizes custom rate units and renders them in the rate label" do
       stub_docuseal_create
       stub_docuseal_fetch
 
+      position_params[:contractor][:rate] = "1250.50"
       position_params[:contractor][:rate_unit] = " Articles "
       post :create, params: position_params
 
       position = event.payroll_positions.last
       expect(position.rate_unit).to eq("article")
-      expect(position.rate_label).to eq("$25.00 per article")
+      expect(position.rate_label).to eq("$1,250.50/article")
     end
 
     it "defaults the rate unit to hour when omitted" do
@@ -87,7 +88,7 @@ RSpec.describe Payroll::PositionsController do
 
       position = event.payroll_positions.last
       expect(position.rate_unit).to eq("hour")
-      expect(position.rate_label).to eq("$25.00/hr")
+      expect(position.rate_label).to eq("$25/hr")
     end
 
     it "redirects to edit and flashes an error when DocuSeal is unreachable, without crashing" do

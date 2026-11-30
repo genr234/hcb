@@ -81,7 +81,7 @@
                   <%# A fixed rate is stored as the unit "contract". The typed unit stays in its disabled field, so switching back restores it. %>
                   <fieldset class="flex items-center gap-2" hidden="<%= selected_rate_type == "fixed" %>" disabled="<%= selected_rate_type == "fixed" %>">
                     <span class="bold muted">per</span>
-                    <%= form.text_field :rate_unit, value: (position&.fixed_rate? ? nil : position&.rate_unit.presence) || "hour", placeholder: "hour", required: true, disabled:, maxlength: 30, list: "contractor_rate_units", aria: { label: "Rate unit" }, class: "!max-w-[95px]" %>
+                    <%= form.text_field :rate_unit, value: (position&.fixed_rate? ? nil : position&.rate_unit.presence) || "hour", placeholder: "hour", required: true, disabled:, maxlength: Payroll::Position::MAX_RATE_UNIT_LENGTH, list: "contractor_rate_units", aria: { label: "Rate unit" }, class: "!max-w-[95px]" %>
                     <datalist id="contractor_rate_units">
                       <option value="hour">Paid per hour worked</option>
                       <option value="week">Paid per week worked</option>

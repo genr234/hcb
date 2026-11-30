@@ -64,6 +64,8 @@ module Payroll
     monetize :rate_cents, with_model_currency: :currency
 
     FIXED_RATE_UNIT = "contract"
+    # The contract's Rate field is one short line, so a longer unit wraps over the fields around it.
+    MAX_RATE_UNIT_LENGTH = 15
 
     normalizes :rate_unit, with: ->(unit) { unit&.strip&.downcase&.singularize }
 
@@ -75,12 +77,12 @@ module Payroll
       case rate_unit
       when "hour" then "/hr"
       when FIXED_RATE_UNIT then " (fixed)"
-      else " per #{rate_unit}"
+      else "/#{rate_unit}"
       end
     end
 
     def rate_label
-      "#{rate.format}#{rate_suffix}"
+      "#{rate.format(no_cents_if_whole: true)}#{rate_suffix}"
     end
 
     MAX_DURATION = 1.year
@@ -98,7 +100,8 @@ module Payroll
     end
 
     validates :title, :description, :start_date, :end_date, presence: true
-    validates :rate_unit, presence: true, length: { maximum: 30 }
+    validates :rate_unit, presence: true
+    validates :rate_unit, length: { maximum: MAX_RATE_UNIT_LENGTH }, if: :will_save_change_to_rate_unit?
     validates :currency, inclusion: { in: Money::Currency.all.map(&:iso_code) }
     validate :end_date_after_start_date
     validate :start_date_within_set_lead_time
